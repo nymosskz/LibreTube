@@ -37,6 +37,11 @@
 
         <Preference
             android:icon="@drawable/ic_frame"
+            app:key="hgz_background"
+            app:title="@string/hgz_background_title" />
+
+        <Preference
+            android:icon="@drawable/ic_frame"
             app:key="icon_change"
             app:title="@string/app_icon" />
 

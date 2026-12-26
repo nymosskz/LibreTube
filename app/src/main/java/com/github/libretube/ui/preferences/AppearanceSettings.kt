@@ -44,6 +44,11 @@ class AppearanceSettings : BasePreferenceFragment() {
             true
         }
 
+        findPreference<Preference>("hgz_background")?.setOnPreferenceClickListener {
+            com.github.libretube.ui.dialogs.HgzBackgroundDialog().show(childFragmentManager, "fondo")
+            true
+        }
+
         val changeIcon = findPreference<Preference>(PreferenceKeys.APP_ICON)
         val iconPref = PreferenceHelper.getString(
             PreferenceKeys.APP_ICON,
