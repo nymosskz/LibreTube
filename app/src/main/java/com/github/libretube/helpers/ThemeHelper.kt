@@ -22,11 +22,7 @@ object ThemeHelper {
      * Set the theme, including accent color and night mode
      */
     fun updateTheme(activity: AppCompatActivity) {
-        var accentColor = PreferenceHelper.getString(PreferenceKeys.ACCENT_COLOR, "")
-        if (accentColor.isEmpty()) {
-            accentColor = "purple"
-            PreferenceHelper.putString(PreferenceKeys.ACCENT_COLOR, accentColor)
-        }
+        val accentColor = "custom"
 
         activity.setTheme(getTheme(accentColor))
         if (accentColor == "my") DynamicColors.applyToActivityIfAvailable(activity)
@@ -39,7 +35,7 @@ object ThemeHelper {
 
         val pureThemeEnabled = PreferenceHelper.getBoolean(
             PreferenceKeys.PURE_THEME,
-            true
+            false
         )
         if (pureThemeEnabled) activity.theme.applyStyle(R.style.Pure, true)
     }

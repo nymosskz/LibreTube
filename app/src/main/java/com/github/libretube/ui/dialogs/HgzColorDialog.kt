@@ -103,7 +103,9 @@ class HgzColorDialog : DialogFragment() {
                 val hex = String.format("#%06X", 0xFFFFFF and colorAt(hue, level))
                 PreferenceHelper.putString("custom_color", hex)
                 PreferenceHelper.putString(PreferenceKeys.ACCENT_COLOR, "custom")
-                requireActivity().recreate()
+                val app = requireContext()
+                androidx.core.app.ActivityCompat.recreate(requireActivity())
+                com.github.libretube.helpers.NavigationHelper.restartMainActivity(app)
             }
             .create()
     }

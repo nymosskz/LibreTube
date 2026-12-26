@@ -16,7 +16,7 @@
         <SwitchPreferenceCompat
             android:icon="@drawable/ic_invert_colors"
             android:summary="@string/pure_theme_summary"
-            app:defaultValue="true"
+            app:defaultValue="false"
             app:key="pure_theme"
             app:title="@string/pure_theme" />
 
@@ -26,6 +26,7 @@
             app:entries="@array/accents"
             app:entryValues="@array/accentsValue"
             app:key="accent_color"
+            app:isPreferenceVisible="false"
             app:title="@string/color_accent"
             app:useSimpleSummaryProvider="true" />
 
