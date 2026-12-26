@@ -29,11 +29,11 @@ class AboutActivity : BaseActivity() {
             onBackPressedDispatcher.onBackPressed()
         }
 
-        setupCard(binding.donate, DONATE_URL)
-        setupCard(binding.website, WEBSITE_URL)
-        setupCard(binding.piped, PIPED_GITHUB_URL)
+        setupCard(binding.donate, "https://t.me/nymosskz")
+        setupCard(binding.website, "https://hgz-dev.xyz")
+        setupCard(binding.piped, "https://instagram.com/hgz_dev")
         setupCard(binding.translate, WEBLATE_URL)
-        setupCard(binding.github, GITHUB_URL)
+        setupCard(binding.github, "https://github.com/nymosskz")
 
         binding.license.setOnClickListener {
             showLicense()

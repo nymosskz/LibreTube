@@ -24,6 +24,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/faq"
+            android:visibility="gone"
             style="@style/AboutCard">
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -39,8 +40,8 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 style="@style/AboutItem"
-                android:text="Matrix"
-                app:drawableStartCompat="@drawable/ic_matrix"
+                android:text="Telegram"
+                app:drawableStartCompat="@drawable/ic_share"
                 tools:ignore="HardcodedText" />
 
         </com.google.android.material.card.MaterialCardView>
@@ -48,6 +49,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/mastodon"
+            android:visibility="gone"
             style="@style/AboutCard">
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -60,6 +62,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/lemmy"
+            android:visibility="gone"
             style="@style/AboutCard">
 
             <androidx.appcompat.widget.AppCompatTextView

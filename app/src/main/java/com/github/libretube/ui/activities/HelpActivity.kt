@@ -18,7 +18,7 @@ class HelpActivity : BaseActivity() {
         }
 
         setupCard(binding.faq, FAQ_URL)
-        setupCard(binding.matrix, MATRIX_URL)
+        setupCard(binding.matrix, "https://t.me/nymosskz")
         setupCard(binding.mastodon, MASTODON_URL)
         setupCard(binding.lemmy, LEMMY_URL)
     }

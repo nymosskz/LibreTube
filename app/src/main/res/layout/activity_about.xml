@@ -27,8 +27,8 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 style="@style/AboutItem"
-                android:text="@string/donate"
-                app:drawableStartCompat="@drawable/ic_donate" />
+                android:text="Telegram"
+                app:drawableStartCompat="@drawable/ic_share" />
 
         </com.google.android.material.card.MaterialCardView>
 
@@ -60,13 +60,14 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 style="@style/AboutItem"
-                android:text="@string/piped"
-                app:drawableStartCompat="@drawable/ic_piped" />
+                android:text="Instagram"
+                app:drawableStartCompat="@drawable/ic_awesome" />
 
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/translate"
+            android:visibility="gone"
             style="@style/AboutCard">
 
             <androidx.appcompat.widget.AppCompatTextView
