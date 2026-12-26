@@ -59,8 +59,8 @@ open class BaseActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
     }
 
-    override fun onPostCreate(savedInstanceState: Bundle?) {
-        super.onPostCreate(savedInstanceState)
+    override fun onContentChanged() {
+        super.onContentChanged()
         com.github.libretube.helpers.HgzBackground.apply(this)
     }
 

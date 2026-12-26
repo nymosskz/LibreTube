@@ -18,6 +18,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import com.github.libretube.ui.activities.AboutActivity
+import com.github.libretube.ui.activities.HelpActivity
 import com.github.libretube.ui.activities.MainActivity
 import com.github.libretube.ui.activities.SettingsActivity
 import com.github.libretube.ui.fragments.AudioPlayerFragment
@@ -31,14 +33,33 @@ object HgzBackground {
 
     fun opacity() = PreferenceHelper.getString("hgz_fondo_opacidad", "40").toIntOrNull() ?: 40
 
+    private fun number(key: String, default: Int) =
+        PreferenceHelper.getString(key, default.toString()).toIntOrNull() ?: default
+
+    fun zoom() = number("hgz_fondo_zoom", 100)
+    fun posX() = number("hgz_fondo_x", 50)
+    fun posY() = number("hgz_fondo_y", 50)
+
+    private fun clearBars(view: View) {
+        if (view is AppBarLayout) {
+            view.setBackgroundColor(Color.TRANSPARENT)
+            view.statusBarForeground = null
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) clearBars(view.getChildAt(i))
+        }
+    }
+
     fun apply(activity: AppCompatActivity) {
-        if (activity !is MainActivity && activity !is SettingsActivity) return
+        val allowed = activity is MainActivity || activity is SettingsActivity ||
+            activity is AboutActivity || activity is HelpActivity
+        if (!allowed) return
         if (!file(activity).exists()) return
         val bitmap = BitmapFactory.decodeFile(file(activity).path) ?: return
 
         val color = ThemeHelper.getThemeColor(activity, android.R.attr.colorBackground)
         val overlay = ColorUtils.setAlphaComponent(color, 255 * (100 - opacity()) / 100)
-        activity.window.setBackgroundDrawable(CropDrawable(bitmap, overlay))
+        activity.window.setBackgroundDrawable(CropDrawable(bitmap, overlay, zoom(), posX(), posY()))
 
         val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? ViewGroup
             ?: return
@@ -63,14 +84,23 @@ object HgzBackground {
                     val covered = generateSequence(f) { it.parentFragment }.any {
                         it is DialogFragment || it is PlayerFragment || it is AudioPlayerFragment
                     }
-                    if (!covered) v.background = null
+                    if (!covered) {
+                        v.background = null
+                        clearBars(v)
+                    }
                 }
             },
             true
         )
     }
 
-    private class CropDrawable(private val bitmap: Bitmap, overlay: Int) : Drawable() {
+    class CropDrawable(
+        private val bitmap: Bitmap,
+        overlay: Int,
+        var zoom: Int,
+        var posX: Int,
+        var posY: Int
+    ) : Drawable() {
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         private val shade = Paint().apply { color = overlay }
         private val matrix = Matrix()
@@ -79,14 +109,22 @@ object HgzBackground {
             val scale = maxOf(
                 bounds.width().toFloat() / bitmap.width,
                 bounds.height().toFloat() / bitmap.height
-            )
+            ) * zoom / 100f
             matrix.setScale(scale, scale)
             matrix.postTranslate(
-                (bounds.width() - bitmap.width * scale) / 2,
-                (bounds.height() - bitmap.height * scale) / 2
+                (bounds.width() - bitmap.width * scale) * posX / 100f,
+                (bounds.height() - bitmap.height * scale) * posY / 100f
             )
+            canvas.save()
+            canvas.clipRect(bounds)
             canvas.drawBitmap(bitmap, matrix, paint)
             canvas.drawRect(bounds, shade)
+            canvas.restore()
+        }
+
+        fun setShade(color: Int) {
+            shade.color = color
+            invalidateSelf()
         }
 
         override fun setAlpha(alpha: Int) = Unit
