@@ -321,16 +321,19 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
         }
     }
 
+    open fun nextRelatedId(): String? = null
+
     private fun handlePlayerAction(event: PlayerEvent) {
         if (PlayerHelper.handlePlayerAction(exoPlayer ?: return, event)) return
 
         when (event) {
             PlayerEvent.Next -> {
-                navigateVideo(PlayingQueue.getNext() ?: return)
+                navigateVideo(PlayingQueue.getNext() ?: nextRelatedId() ?: return)
             }
 
             PlayerEvent.Prev -> {
-                navigateVideo(PlayingQueue.getPrev() ?: return)
+                val previous = PlayingQueue.getPrev()
+                if (previous != null) navigateVideo(previous) else exoPlayer?.seekTo(0)
             }
 
             PlayerEvent.Stop -> {

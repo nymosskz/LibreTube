@@ -1,5 +1,6 @@
 package com.github.libretube.services
 
+import com.github.libretube.extensions.toID
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -220,6 +221,11 @@ open class OnlinePlayerService : AbstractPlayerService() {
             ).segments
         }.getOrElse { emptyList() }
     }
+
+    override fun nextRelatedId(): String? =
+        streams?.relatedStreams
+            ?.firstOrNull { !it.isLive && it.url != null && !PlayingQueue.contains(it) }
+            ?.url?.toID()
 
     override fun navigateVideo(videoId: String) {
         this.streams = null
