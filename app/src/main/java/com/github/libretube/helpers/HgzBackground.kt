@@ -54,8 +54,8 @@ object HgzBackground {
         val hsv = FloatArray(3)
         Color.colorToHSV(ThemeHelper.getCustomColor(), hsv)
         if (ThemeHelper.isDarkMode(context)) {
-            hsv[1] = hsv[1] * 0.75f
-            hsv[2] = 0.17f + lift
+            hsv[1] = hsv[1] * 0.95f
+            hsv[2] = hsv[2] * 0.28f + lift
         } else {
             hsv[1] = hsv[1] * (0.10f + lift)
             hsv[2] = 0.99f
