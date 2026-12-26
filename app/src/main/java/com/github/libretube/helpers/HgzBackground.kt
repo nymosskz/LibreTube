@@ -50,16 +50,47 @@ object HgzBackground {
         }
     }
 
+    fun tint(context: Context, lift: Float = 0f): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(ThemeHelper.getCustomColor(), hsv)
+        if (ThemeHelper.isDarkMode(context)) {
+            hsv[1] = hsv[1] * 0.75f
+            hsv[2] = 0.17f + lift
+        } else {
+            hsv[1] = hsv[1] * (0.10f + lift)
+            hsv[2] = 0.99f
+        }
+        return Color.HSVToColor(hsv)
+    }
+
     fun apply(activity: AppCompatActivity) {
         val allowed = activity is MainActivity || activity is SettingsActivity ||
             activity is AboutActivity || activity is HelpActivity
         if (!allowed) return
-        if (!file(activity).exists()) return
-        val bitmap = BitmapFactory.decodeFile(file(activity).path) ?: return
+        val bitmap = if (file(activity).exists()) {
+            BitmapFactory.decodeFile(file(activity).path)
+        } else {
+            null
+        }
+        val pure = PreferenceHelper.getBoolean(
+            com.github.libretube.constants.PreferenceKeys.PURE_THEME,
+            false
+        )
+        if (bitmap == null && pure) return
 
-        val color = ThemeHelper.getThemeColor(activity, android.R.attr.colorBackground)
+        val color = if (pure) {
+            ThemeHelper.getThemeColor(activity, android.R.attr.colorBackground)
+        } else {
+            tint(activity)
+        }
         val overlay = ColorUtils.setAlphaComponent(color, 255 * (100 - opacity()) / 100)
-        activity.window.setBackgroundDrawable(CropDrawable(bitmap, overlay, zoom(), posX(), posY()))
+        activity.window.setBackgroundDrawable(
+            if (bitmap != null) {
+                CropDrawable(bitmap, overlay, zoom(), posX(), posY())
+            } else {
+                android.graphics.drawable.ColorDrawable(color)
+            }
+        )
 
         val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? ViewGroup
             ?: return
@@ -70,7 +101,10 @@ object HgzBackground {
                 child.setBackgroundColor(Color.TRANSPARENT)
                 child.statusBarForeground = null
             }
-            if (child is BottomNavigationView) child.background?.mutate()?.alpha = 180
+            if (child is BottomNavigationView) {
+                if (!pure) child.setBackgroundColor(tint(activity, 0.05f))
+                if (bitmap != null) child.background?.mutate()?.alpha = 180
+            }
         }
 
         activity.supportFragmentManager.registerFragmentLifecycleCallbacks(
