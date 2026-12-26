@@ -228,6 +228,20 @@ class MainActivity : AbstractPlayerHostActivity() {
 
         binding.toolbar.title = ThemeHelper.getStyledAppName(this)
 
+        binding.toolbar.setNavigationIcon(R.drawable.hgz_menu)
+        binding.toolbar.setNavigationOnClickListener { anchor ->
+            androidx.appcompat.widget.PopupMenu(this, anchor).apply {
+                menu.add("En tendencia")
+                setOnMenuItemClickListener {
+                    if (navController.currentDestination?.id != R.id.trendsFragment) {
+                        navController.navigate(R.id.trendsFragment)
+                    }
+                    true
+                }
+                show()
+            }
+        }
+
         // handle error logs
         PreferenceHelper.getErrorLog().ifBlank { null }?.let {
             if (!BuildConfig.DEBUG)

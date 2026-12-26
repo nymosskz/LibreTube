@@ -15,6 +15,7 @@ import com.github.libretube.db.DatabaseHelper
 import com.github.libretube.db.obj.PlaylistBookmark
 import com.github.libretube.enums.WatchHistoryStatus
 import com.github.libretube.extensions.runSafely
+import com.github.libretube.extensions.toID
 import com.github.libretube.extensions.updateIfChanged
 import com.github.libretube.helpers.PlayerHelper
 import com.github.libretube.helpers.PreferenceHelper
@@ -84,7 +85,47 @@ class HomeViewModel : ViewModel() {
         }
     }
 
+    var isPersonal = false
+        private set
+
+    private suspend fun recommendations(): List<StreamItem> = withContext(Dispatchers.IO) {
+        val history = runCatching {
+            UserDataRepositoryHelper.userDataRepository
+                .getWatchHistory(50, null, WatchHistoryStatus.ALL)
+                .first.map { it.video }
+        }.getOrDefault(emptyList())
+        val seen = history.mapNotNull { it.url?.toID() }.toSet()
+
+        val lists = history.mapNotNull { it.url?.toID() }.take(5).map { id ->
+            async {
+                runCatching { MediaServiceRepository.instance.getStreams(id).relatedStreams }
+                    .getOrDefault(emptyList())
+            }
+        }.awaitAll()
+
+        (0 until (lists.maxOfOrNull { it.size } ?: 0))
+            .flatMap { index -> lists.mapNotNull { it.getOrNull(index) } }
+            .filter { it.type == null || it.type == StreamItem.TYPE_STREAM }
+            .filter { !it.title.isNullOrBlank() && it.url != null }
+            .distinctBy { it.url?.toID() }
+            .filter { it.url?.toID() !in seen }
+            .take(30)
+    }
+
     private suspend fun loadTrending(context: Context) {
+        val videos = recommendations()
+        isPersonal = videos.isNotEmpty()
+        if (!isPersonal) {
+            loadTrendingFallback(context)
+            return
+        }
+        val region = PreferenceHelper.getTrendingRegion(context)
+        trending.updateIfChanged(
+            Pair(TrendingCategory.GAMING, TrendsViewModel.TrendingStreams(region, videos))
+        )
+    }
+
+    private suspend fun loadTrendingFallback(context: Context) {
         val region = PreferenceHelper.getTrendingRegion(context)
         val category = PreferenceHelper.getString(
             PreferenceKeys.TRENDING_CATEGORY,

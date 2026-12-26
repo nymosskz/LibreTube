@@ -197,13 +197,21 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         // cache the loaded trends in the [TrendsViewModel] so that the trends don't need to be
         // reloaded there
         val region = PreferenceHelper.getTrendingRegion(requireContext())
-        trendsViewModel.setStreamsForCategory(
-            category,
-            TrendsViewModel.TrendingStreams(region, trendingStreams.streams)
-        )
+        if (!homeViewModel.isPersonal) {
+            trendsViewModel.setStreamsForCategory(
+                category,
+                TrendsViewModel.TrendingStreams(region, trendingStreams.streams)
+            )
+        }
 
         makeVisible(binding.trendingRV, binding.trendingTV)
-        trendingAdapter.submitList(trendingStreams.streams.take(10))
+        trendingAdapter.submitList(trendingStreams.streams.take(30))
+
+        binding.trendingTV.text = if (homeViewModel.isPersonal) "Para ti" else "En tendencia"
+        binding.trendingTV.setOnClickListener(null)
+        binding.trendingTV.isClickable = false
+        binding.trendingCategory.isGone = true
+        binding.trendingRegion.isGone = true
     }
 
     private fun showFeed(streamItems: List<StreamItem>?) {
