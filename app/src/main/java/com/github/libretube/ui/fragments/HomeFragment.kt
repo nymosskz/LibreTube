@@ -207,7 +207,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         makeVisible(binding.trendingRV, binding.trendingTV)
         trendingAdapter.submitList(trendingStreams.streams.take(30))
 
-        binding.trendingTV.text = if (homeViewModel.isPersonal) "Para ti" else "En tendencia"
+        (binding.trendingTV.getChildAt(0) as android.widget.TextView).text = if (homeViewModel.isPersonal) "Para ti" else "En tendencia"
         binding.trendingTV.setOnClickListener(null)
         binding.trendingTV.isClickable = false
         binding.trendingCategory.isGone = true
