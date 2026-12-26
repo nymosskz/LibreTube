@@ -578,4 +578,17 @@
     <string name="import_temp_playlist_summary">Do you want to create a new playlist named \'%1$s\'? The playlist will contain %2$d videos.</string>
     <string name="comment_verified">Verified</string>
     <string name="comment_pinned">Pinned</string>
+    <string name="hgz_icon_cromo" translatable="false">Cromo</string>
+    <string name="hgz_icon_grafiti" translatable="false">Grafiti</string>
+    <string name="hgz_icon_oro" translatable="false">Oro</string>
+    <string name="hgz_icon_arcoiris" translatable="false">Arcoíris</string>
+    <string name="hgz_icon_neon" translatable="false">Neón</string>
+    <string name="hgz_icon_claro" translatable="false">Claro</string>
+    <string name="hgz_icon_sakura" translatable="false">Sakura</string>
+    <string name="hgz_icon_galaxia" translatable="false">Galaxia</string>
+    <string name="hgz_icon_piedra" translatable="false">Piedra</string>
+    <string name="hgz_icon_vinilo" translatable="false">Vinilo</string>
+    <string name="hgz_icon_luna" translatable="false">Luna roja</string>
+    <string name="hgz_icon_aurora" translatable="false">Aurora</string>
+    <string name="hgz_icon_anillo" translatable="false">Anillo</string>
 </resources>
