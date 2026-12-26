@@ -640,6 +640,7 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback 
 
                 if (currentId == transitionStartId) {
                     commonPlayerViewModel.isMiniPlayerVisible.value = false
+                    binding.player.videoSurfaceView?.let { v -> v.visibility = android.view.View.INVISIBLE; v.post { v.visibility = android.view.View.VISIBLE } }
                     // re-enable captions
                     binding.player.updateCurrentSubtitle(viewModel.currentCaptionId)
                     if (!playerBackgroundBinding.errorNoticeLayout.root.isVisible) {
