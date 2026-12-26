@@ -30,6 +30,12 @@ object ThemeHelper {
 
         activity.setTheme(getTheme(accentColor))
         if (accentColor == "my") DynamicColors.applyToActivityIfAvailable(activity)
+        if (accentColor == "custom") {
+            val options = com.google.android.material.color.DynamicColorsOptions.Builder()
+                .setContentBasedSource(getCustomColor())
+                .build()
+            DynamicColors.applyToActivityIfAvailable(activity, options)
+        }
 
         val pureThemeEnabled = PreferenceHelper.getBoolean(
             PreferenceKeys.PURE_THEME,
@@ -45,6 +51,7 @@ object ThemeHelper {
         return when (accentColor) {
             // set the accent color, use the pure black/white theme if enabled
             "my" -> R.style.BaseTheme
+            "custom" -> R.style.Theme_Purple
             "red" -> R.style.Theme_Red
             "blue" -> R.style.Theme_Blue
             "yellow" -> R.style.Theme_Yellow
@@ -54,6 +61,11 @@ object ThemeHelper {
             "violet" -> R.style.Theme_Violet
             else -> throw IllegalArgumentException()
         }
+    }
+
+    fun getCustomColor(): Int {
+        val hex = PreferenceHelper.getString("custom_color", "#8B1DFF")
+        return runCatching { Color.parseColor(hex) }.getOrDefault(Color.parseColor("#8B1DFF"))
     }
 
     fun applyDialogActivityTheme(activity: Activity) {
@@ -108,7 +120,7 @@ object ThemeHelper {
      * Get the styled app name
      */
     fun getStyledAppName(context: Context): Spanned {
-        val colorPrimary = getThemeColor(context, androidx.appcompat.R.attr.colorPrimaryDark)
+        val colorPrimary = getThemeColor(context, androidx.appcompat.R.attr.colorPrimary)
         val hexColor = "#%06X".format(0xFFFFFF and colorPrimary)
         return "Hgz<span  style='color:$hexColor';>Tube</span>"
             .parseAsHtml(HtmlCompat.FROM_HTML_MODE_COMPACT)

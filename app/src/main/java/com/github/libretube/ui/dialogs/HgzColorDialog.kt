@@ -1,66 +1,4 @@
-import pathlib, re
-base = pathlib.Path("app/src/main")
-assert base.is_dir(), "Ejecuta esto en la carpeta principal del repo"
-java = base / "java/com/github/libretube"
-dialogo = java / "ui/dialogs/HgzColorDialog.kt"
-assert not dialogo.exists(), "El selector ya estaba aplicado"
-cambios = {}
-
-def cambiar(f, patron, nuevo):
-    t = cambios.get(f) or f.read_text(encoding="utf-8")
-    t2, n = re.subn(patron, lambda m: nuevo(m), t, count=1)
-    assert n, f"No encontrado en {f.name}: {patron}"
-    cambios[f] = t2
-
-h = java / "helpers/ThemeHelper.kt"
-cambiar(h, r'"my" -> R\.style\.BaseTheme', lambda m: m[0] + '\n            "custom" -> R.style.Theme_Purple')
-cambiar(h, r'if \(accentColor == "my"\) DynamicColors\.applyToActivityIfAvailable\(activity\)',
-        lambda m: m[0] + '''
-        if (accentColor == "custom") {
-            val options = com.google.android.material.color.DynamicColorsOptions.Builder()
-                .setContentBasedSource(getCustomColor())
-                .build()
-            DynamicColors.applyToActivityIfAvailable(activity, options)
-        }''')
-cambiar(h, r'    fun applyDialogActivityTheme', lambda m: '''    fun getCustomColor(): Int {
-        val hex = PreferenceHelper.getString("custom_color", "#8B1DFF")
-        return runCatching { Color.parseColor(hex) }.getOrDefault(Color.parseColor("#8B1DFF"))
-    }
-
-''' + m[0])
-
-a = java / "ui/preferences/AppearanceSettings.kt"
-cambiar(a, r'        val changeIcon = ', lambda m: '''        val customColor = findPreference<Preference>("custom_color_picker")
-        customColor?.isVisible = DynamicColors.isDynamicColorAvailable()
-        customColor?.setOnPreferenceClickListener {
-            com.github.libretube.ui.dialogs.HgzColorDialog().show(childFragmentManager, "color")
-            true
-        }
-
-''' + m[0])
-
-x = base / "res/xml/appearance_settings.xml"
-cambiar(x, r'[ \t]*<Preference\s+android:icon="@drawable/ic_frame"', lambda m: '''        <Preference
-            android:icon="@drawable/ic_color"
-            app:key="custom_color_picker"
-            app:title="@string/custom_color_title" />
-
-''' + m[0])
-
-s = base / "res/values/strings.xml"
-cambiar(s, r'</resources>', lambda m: '''    <string name="color_custom" translatable="false">Personalizado</string>
-    <string name="custom_color_title" translatable="false">Color e intensidad</string>
-''' + m[0])
-
-arr = base / "res/values/array.xml"
-if not arr.exists():
-    arr = next(f for f in (base / "res/values").glob("*.xml") if 'name="accentsValue"' in f.read_text(encoding="utf-8"))
-cambiar(arr, r'(?s)name="accents">.*?(?=\s*</string-array>)', lambda m: m[0] + "\n        <item>@string/color_custom</item>")
-cambiar(arr, r'(?s)name="accentsValue">.*?(?=\s*</string-array>)', lambda m: m[0] + "\n        <item>custom</item>")
-
-cambiar(h, r"R\.attr\.colorPrimaryDark\)", lambda m: "R.attr.colorPrimary)")
-
-KOTLIN = '''package com.github.libretube.ui.dialogs
+package com.github.libretube.ui.dialogs
 
 import android.app.Dialog
 import android.graphics.Color
@@ -170,8 +108,3 @@ class HgzColorDialog : DialogFragment() {
             .create()
     }
 }
-'''
-for f, t in cambios.items():
-    f.write_text(t, encoding="utf-8")
-dialogo.write_text(KOTLIN, encoding="utf-8")
-print("LISTO")

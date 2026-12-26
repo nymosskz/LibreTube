@@ -591,4 +591,6 @@
     <string name="hgz_icon_luna" translatable="false">Luna roja</string>
     <string name="hgz_icon_aurora" translatable="false">Aurora</string>
     <string name="hgz_icon_anillo" translatable="false">Anillo</string>
+    <string name="color_custom" translatable="false">Personalizado</string>
+    <string name="custom_color_title" translatable="false">Color e intensidad</string>
 </resources>

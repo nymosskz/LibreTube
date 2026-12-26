@@ -37,6 +37,13 @@ class AppearanceSettings : BasePreferenceFragment() {
             true
         }
 
+        val customColor = findPreference<Preference>("custom_color_picker")
+        customColor?.isVisible = DynamicColors.isDynamicColorAvailable()
+        customColor?.setOnPreferenceClickListener {
+            com.github.libretube.ui.dialogs.HgzColorDialog().show(childFragmentManager, "color")
+            true
+        }
+
         val changeIcon = findPreference<Preference>(PreferenceKeys.APP_ICON)
         val iconPref = PreferenceHelper.getString(
             PreferenceKeys.APP_ICON,

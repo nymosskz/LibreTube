@@ -30,6 +30,11 @@
             app:useSimpleSummaryProvider="true" />
 
         <Preference
+            android:icon="@drawable/ic_color"
+            app:key="custom_color_picker"
+            app:title="@string/custom_color_title" />
+
+        <Preference
             android:icon="@drawable/ic_frame"
             app:key="icon_change"
             app:title="@string/app_icon" />

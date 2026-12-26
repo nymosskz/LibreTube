@@ -43,6 +43,7 @@
         <item>@string/color_purple</item>
         <item>@string/theme_monochrome</item>
         <item>@string/color_violet</item>
+        <item>@string/color_custom</item>
     </string-array>
 
     <string-array name="accentsValue">
@@ -54,6 +55,7 @@
         <item>purple</item>
         <item>monochrome</item>
         <item>violet</item>
+        <item>custom</item>
     </string-array>
 
     <string-array name="defres">
