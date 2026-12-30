@@ -34,8 +34,8 @@ android {
         applicationId = "com.hgz.tube"
         minSdk = 26
         targetSdk = 36
-        versionCode = 73
-        versionName = "32.2"
+        versionCode = 75
+        versionName = "32.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resValue("string", "app_name", "HgzTube")
     }

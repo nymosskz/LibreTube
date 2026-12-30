@@ -1,9 +1,7 @@
 package com.github.libretube.ui.dialogs
 
 import android.app.Dialog
-import android.content.Intent
 import android.os.Bundle
-import androidx.core.net.toUri
 import androidx.fragment.app.DialogFragment
 import com.github.libretube.R
 import com.github.libretube.constants.IntentData.appUpdateChangelog
@@ -28,7 +26,8 @@ class UpdateAvailableDialog : DialogFragment() {
             .setMessage(changelog)
             .setPositiveButton(R.string.download) { _, _ ->
                 releaseUrl?.let {
-                    startActivity(Intent(Intent.ACTION_VIEW, it.toUri()))
+                    val activity = requireActivity() as androidx.appcompat.app.AppCompatActivity
+                    com.github.libretube.util.ApkInstaller.downloadAndInstall(activity, it)
                 }
             }
             .setNegativeButton(R.string.tooltip_dismiss, null)

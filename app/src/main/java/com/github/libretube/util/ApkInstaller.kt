@@ -1,35 +1,4 @@
-import pathlib, re
-base = pathlib.Path("app/src/main")
-assert base.is_dir(), "Ejecuta esto en la carpeta principal del repo"
-java = base / "java/com/github/libretube"
-cambios = {}
-
-def cambiar(f, viejo, nuevo, regex=False):
-    t = cambios.get(f) or f.read_text(encoding="utf-8")
-    t2, n = re.subn(viejo if regex else re.escape(viejo), lambda m: nuevo, t, count=1)
-    assert n, f"No encontrado en {f.name}: {viejo}"
-    cambios[f] = t2
-
-d = java / "ui/dialogs/UpdateAvailableDialog.kt"
-assert "ApkInstaller" not in d.read_text(encoding="utf-8"), "Ya estaba aplicado"
-cambiar(d, r"(?s)releaseUrl\?\.let \{\s*startActivity\(Intent\(Intent\.ACTION_VIEW, it\.toUri\(\)\)\)\s*\}",
-        """releaseUrl?.let {
-                    val activity = requireActivity() as androidx.appcompat.app.AppCompatActivity
-                    com.github.libretube.util.ApkInstaller.downloadAndInstall(activity, it)
-                }""", True)
-for imp in ("import android.content.Intent\n", "import androidx.core.net.toUri\n"):
-    cambiar(d, imp, "")
-
-cambiar(base / "AndroidManifest.xml", "    <application",
-        '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n\n    <application')
-cambiar(base / "res/xml/fileprovider_paths.xml", "</paths>",
-        '    <cache-path name="updates" path="updates/" />\n</paths>')
-
-gradle = pathlib.Path("app/build.gradle.kts")
-cambiar(gradle, r"versionCode = \d+", "versionCode = 74", True)
-cambiar(gradle, r'versionName = "[^"]*"', 'versionName = "32.3"', True)
-
-KOTLIN = '''package com.github.libretube.util
+package com.github.libretube.util
 
 import android.content.Intent
 import android.widget.Toast
@@ -119,8 +88,3 @@ object ApkInstaller {
         }
     }
 }
-'''
-for f, t in cambios.items():
-    f.write_text(t, encoding="utf-8")
-(java / "util/ApkInstaller.kt").write_text(KOTLIN, encoding="utf-8")
-print("LISTO")
