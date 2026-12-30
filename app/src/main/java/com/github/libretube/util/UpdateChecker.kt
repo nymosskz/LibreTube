@@ -25,7 +25,7 @@ class UpdateChecker(private val context: Context) {
             // version would be in the format "0.21.1"
             val update = response.name.filter { it.isDigit() }.toInt()
 
-            if (currentAppVersion != update) {
+            if (update > currentAppVersion) {
                 withContext(Dispatchers.Main) {
                     showUpdateAvailableDialog(response.body, response.htmlUrl)
                 }
